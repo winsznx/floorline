@@ -1,0 +1,36 @@
+# Local development database. Production services live in deploy/docker-compose.prod.yml.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: floorline
+      POSTGRES_PASSWORD: floorline
+      POSTGRES_DB: floorline
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - floorline-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U floorline -d floorline"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: floorline
+      POSTGRES_PASSWORD: floorline
+      POSTGRES_DB: floorline_test
+    ports:
+      - "127.0.0.1:5434:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U floorline -d floorline_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  floorline-pg:

@@ -1,0 +1,35 @@
+# Private planning and research, never published
+internal/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+*.ehpk
+!apps/glasses/release/*.ehpk
+
+# Local tooling
+.vercel/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+evidence/raw/
+tmp/
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Voice capture scratch
+audio-tmp/
