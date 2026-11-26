@@ -440,7 +440,7 @@ export const acknowledgements = pgTable(
     foreignKey({
       columns: [t.taskId, t.revision],
       foreignColumns: [taskRevisions.taskId, taskRevisions.revision],
-    }),
+    }).onDelete('cascade'),
     uniqueIndex('acknowledgements_accept_uq')
       .on(t.taskId, t.revision, t.actorUserId)
       .where(sql`${t.action} = 'accept'`),
@@ -466,7 +466,7 @@ export const taskUpdates = pgTable(
     foreignKey({
       columns: [t.taskId, t.revision],
       foreignColumns: [taskRevisions.taskId, taskRevisions.revision],
-    }),
+    }).onDelete('cascade'),
     index('task_updates_task_idx').on(t.taskId),
   ],
 )
@@ -756,4 +756,11 @@ export const demoSessions = pgTable('demo_sessions', {
   ipBucket: text('ip_bucket').notNull(),
   createdAt: createdAt(),
   expiresAt: ts('expires_at').notNull(),
+})
+
+export const serviceHeartbeats = pgTable('service_heartbeats', {
+  name: text('name').primaryKey(),
+  beatAt: ts('beat_at').notNull(),
+  buildSha: text('build_sha').notNull(),
+  details: jsonb('details').$type<Record<string, unknown>>().notNull().default({}),
 })

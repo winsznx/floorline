@@ -8,6 +8,20 @@
       "when": 1795705070250,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795706227690,
+      "tag": "0001_cascade_revision_children",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795706301655,
+      "tag": "0002_service_heartbeats",
+      "breakpoints": true
     }
   ]
 }
