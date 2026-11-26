@@ -50,7 +50,13 @@ function offsetMinutesAt(utcMs: number, timeZone: string): number {
 export function wallClockToUtc(local: LocalParts, timeZone: string): number[] {
   const naive = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute)
   const offsets = new Set<number>()
-  for (const probe of [naive - 86_400_000, naive - 3_600_000 * 3, naive, naive + 3_600_000 * 3, naive + 86_400_000]) {
+  for (const probe of [
+    naive - 86_400_000,
+    naive - 3_600_000 * 3,
+    naive,
+    naive + 3_600_000 * 3,
+    naive + 86_400_000,
+  ]) {
     offsets.add(offsetMinutesAt(probe, timeZone))
   }
   const results: number[] = []
@@ -87,7 +93,8 @@ export function resolveDue(raw: string, timeZone: string, nowMs: number): DueRes
   if (input.toLowerCase() === 'none') return { ok: true, dueAt: null }
   if (ISO_WITH_OFFSET.test(input)) {
     const ms = Date.parse(input)
-    if (Number.isNaN(ms)) return { ok: false, code: 'INVALID_INPUT', message: `Cannot read due time "${input}"` }
+    if (Number.isNaN(ms))
+      return { ok: false, code: 'INVALID_INPUT', message: `Cannot read due time "${input}"` }
     return { ok: true, dueAt: new Date(ms).toISOString() }
   }
   const match = HH_MM.exec(input)
@@ -100,7 +107,13 @@ export function resolveDue(raw: string, timeZone: string, nowMs: number): DueRes
   }
   const today = localParts(nowMs, timeZone)
   const candidates = wallClockToUtc(
-    { year: today.year, month: today.month, day: today.day, hour: Number(match[1]), minute: Number(match[2]) },
+    {
+      year: today.year,
+      month: today.month,
+      day: today.day,
+      hour: Number(match[1]),
+      minute: Number(match[2]),
+    },
     timeZone,
   )
   const example = `${today.year}-${pad(today.month)}-${pad(today.day)}T${pad(Number(match[1]))}:${match[2]}${formatOffset(offsetMinutesAt(nowMs, timeZone))}`

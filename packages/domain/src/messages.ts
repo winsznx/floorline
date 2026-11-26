@@ -93,7 +93,12 @@ export function formatAcceptance(task: MessageTask, actorLabel: string, nowMs: n
     .join('\n')
 }
 
-export function formatDecline(task: MessageTask, actorLabel: string, reason: string | null, relinquished: boolean): string {
+export function formatDecline(
+  task: MessageTask,
+  actorLabel: string,
+  reason: string | null,
+  relinquished: boolean,
+): string {
   const verb = relinquished ? 'handed back' : 'declined'
   const lines = [`${head(task)} ${verb} by ${actorLabel} via Floorline.`]
   if (reason) lines.push(`Reason: ${reason}`)
@@ -115,7 +120,12 @@ export function formatCancellation(task: MessageTask, actorLabel: string, reason
   return `${head(task)} cancelled by ${actorLabel}.\nReason: ${reason}`
 }
 
-export function formatHandoffOffer(task: MessageTask, fromLabel: string, toLabel: string, expiresInMinutes: number): string {
+export function formatHandoffOffer(
+  task: MessageTask,
+  fromLabel: string,
+  toLabel: string,
+  expiresInMinutes: number,
+): string {
   return [
     `${head(task)} handoff offered to ${toLabel} (from ${fromLabel}).`,
     task.instruction.action,
@@ -127,7 +137,11 @@ export function formatHandoffAccepted(task: MessageTask, fromLabel: string, toLa
   return `${head(task)} now belongs to ${toLabel}, accepted via Floorline. ${fromLabel} is released.`
 }
 
-export function formatHandoffClosed(task: MessageTask, toLabel: string, outcome: 'declined' | 'expired' | 'cancelled'): string {
+export function formatHandoffClosed(
+  task: MessageTask,
+  toLabel: string,
+  outcome: 'declined' | 'expired' | 'cancelled',
+): string {
   return `${head(task)} handoff to ${toLabel} ${outcome}. Ownership did not change.`
 }
 
@@ -143,7 +157,12 @@ export function formatReminder(task: MessageTask, waitingMinutes: number, status
   return `${head(task)} still awaiting ${what} from ${task.assigneeLabel ?? 'the assignee'} (${waitingMinutes} min).`
 }
 
-export function formatStatus(task: MessageTask, status: TaskStatus, acceptedRevision: number | null, nowMs: number): string {
+export function formatStatus(
+  task: MessageTask,
+  status: TaskStatus,
+  acceptedRevision: number | null,
+  nowMs: number,
+): string {
   const lines = [head(task), task.instruction.action]
   const ww = whereWhen(task.instruction, task.timeZone, nowMs)
   if (ww) lines.push(ww)

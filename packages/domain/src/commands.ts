@@ -1,4 +1,4 @@
-import { parseTaskReference, type Priority, PRIORITIES } from './model'
+import { PRIORITIES, type Priority, parseTaskReference } from './model'
 
 export interface InstructionFieldInput {
   action?: string
@@ -110,7 +110,10 @@ function instructionFields(pairs: Map<string, string>): InstructionFieldInput {
   return fields
 }
 
-function parseRef(segment: string | undefined, requireRevision: true): { taskNumber: number; revision: number }
+function parseRef(
+  segment: string | undefined,
+  requireRevision: true,
+): { taskNumber: number; revision: number }
 function parseRef(segment: string | undefined, requireRevision: false): { taskNumber: number; revision: null }
 function parseRef(
   segment: string | undefined,
@@ -188,7 +191,8 @@ function parseNamed(name: string, rest: string): ParsedCommand {
     case 'revise': {
       const ref = parseRef(segments[0], true)
       const fields = instructionFields(parsePairs(segments.slice(1), INSTRUCTION_KEYS))
-      if (Object.keys(fields).length === 0) fail('Name at least one field to change, for example location=Room B')
+      if (Object.keys(fields).length === 0)
+        fail('Name at least one field to change, for example location=Room B')
       return { kind: 'revise', taskNumber: ref.taskNumber, expectedRevision: ref.revision, fields }
     }
     case 'cancel': {
@@ -211,7 +215,12 @@ function parseNamed(name: string, rest: string): ParsedCommand {
       const ref = parseRef(segments[0], true)
       const to = parsePairs(segments.slice(1), ['to']).get('to')
       if (!to) fail('Name the recipient with to=@handle')
-      return { kind: 'handoff', taskNumber: ref.taskNumber, expectedRevision: ref.revision, to: normalizeHandle(to) }
+      return {
+        kind: 'handoff',
+        taskNumber: ref.taskNumber,
+        expectedRevision: ref.revision,
+        to: normalizeHandle(to),
+      }
     }
     case 'status': {
       const ref = parseRef(segments[0], false)

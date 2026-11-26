@@ -89,7 +89,10 @@ describe('due time resolution', () => {
   const dubaiNoon = Date.parse('2026-11-27T08:00:00Z')
 
   it('reads HH:mm as today in the event zone', () => {
-    expect(resolveDue('14:20', 'Asia/Dubai', dubaiNoon)).toEqual({ ok: true, dueAt: '2026-11-27T10:20:00.000Z' })
+    expect(resolveDue('14:20', 'Asia/Dubai', dubaiNoon)).toEqual({
+      ok: true,
+      dueAt: '2026-11-27T10:20:00.000Z',
+    })
   })
 
   it('refuses a time that has already passed', () => {
@@ -112,8 +115,12 @@ describe('due time resolution', () => {
   })
 
   it('finds no instant inside a spring-forward gap and two inside a fall-back overlap', () => {
-    expect(wallClockToUtc({ year: 2026, month: 3, day: 8, hour: 2, minute: 30 }, 'America/New_York')).toHaveLength(0)
-    expect(wallClockToUtc({ year: 2026, month: 11, day: 1, hour: 1, minute: 30 }, 'America/New_York')).toHaveLength(2)
+    expect(
+      wallClockToUtc({ year: 2026, month: 3, day: 8, hour: 2, minute: 30 }, 'America/New_York'),
+    ).toHaveLength(0)
+    expect(
+      wallClockToUtc({ year: 2026, month: 11, day: 1, hour: 1, minute: 30 }, 'America/New_York'),
+    ).toHaveLength(2)
   })
 
   it('flags HH:mm on a fall-back overlap as ambiguous', () => {
@@ -132,7 +139,12 @@ describe('queue order', () => {
       createdAt: '2026-11-27T08:00:00Z',
       hasOffer,
     })
-    const sorted = sortQueue([item('a', 'accepted'), item('b', 'pending'), item('c', 'reconfirm'), item('d', 'pending', true)])
+    const sorted = sortQueue([
+      item('a', 'accepted'),
+      item('b', 'pending'),
+      item('c', 'reconfirm'),
+      item('d', 'pending', true),
+    ])
     expect(sorted.map((i) => i.taskId)).toEqual(['c', 'd', 'b', 'a'])
   })
 })

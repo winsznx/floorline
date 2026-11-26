@@ -1,7 +1,20 @@
-const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/
+const FORBIDDEN_RANGES: readonly [number, number][] = [
+  [0x00, 0x08],
+  [0x0b, 0x0c],
+  [0x0e, 0x1f],
+  [0x7f, 0x9f],
+  [0x200b, 0x200f],
+  [0x202a, 0x202e],
+  [0x2066, 0x2069],
+]
 
+/** Control and bidi-override characters break Telegram and glasses rendering and can disguise text. */
 export function hasControlCharacters(value: string): boolean {
-  return CONTROL_CHARS.test(value)
+  for (const char of value) {
+    const code = char.codePointAt(0)!
+    if (FORBIDDEN_RANGES.some(([lo, hi]) => code >= lo && code <= hi)) return true
+  }
+  return false
 }
 
 /** Canonical form used for material comparison and storage. Case is preserved on purpose. */

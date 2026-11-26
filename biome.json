@@ -1,7 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/dist", "!**/.next", "!**/drizzle", "!internal", "!**/next-env.d.ts"]
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/.next",
+      "!**/drizzle",
+      "!internal",
+      "!**/next-env.d.ts"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -15,10 +23,10 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "style": { "noNonNullAssertion": "off" },
       "suspicious": { "noExplicitAny": "error" },
-      "a11y": { "recommended": true }
+      "a11y": { "preset": "recommended" }
     }
   },
   "css": { "parser": { "tailwindDirectives": true } }

@@ -19,7 +19,9 @@ describe('parseCommand', () => {
   })
 
   it('parses a structured assignment addressed to this bot', () => {
-    expect(parsed('/assign@floorline_bot to=@liaison; action=Escort next speaker; location=Room A; due=14:20')).toEqual({
+    expect(
+      parsed('/assign@floorline_bot to=@liaison; action=Escort next speaker; location=Room A; due=14:20'),
+    ).toEqual({
       kind: 'assign',
       to: 'liaison',
       fields: { action: 'Escort next speaker', location: 'Room A', due: '14:20' },
@@ -57,7 +59,9 @@ describe('parseCommand', () => {
   })
 
   it('supports clearing optional fields with none', () => {
-    expect(parsed('/revise FL-7 v3; due=none; note=none')).toMatchObject({ fields: { due: null, note: null } })
+    expect(parsed('/revise FL-7 v3; due=none; note=none')).toMatchObject({
+      fields: { due: null, note: null },
+    })
   })
 
   it('refuses to clear the action', () => {
@@ -81,13 +85,18 @@ describe('parseCommand', () => {
 
   it('parses staff actions with optional notes', () => {
     expect(parsed('/accept FL-0042 v2')).toEqual({ kind: 'accept', taskNumber: 42, expectedRevision: 2 })
-    expect(parsed('/decline FL-0042 v2; reason=Already occupied')).toMatchObject({ reason: 'Already occupied' })
+    expect(parsed('/decline FL-0042 v2; reason=Already occupied')).toMatchObject({
+      reason: 'Already occupied',
+    })
     expect(parsed('/complete FL-0042 v2')).toMatchObject({ note: null })
     expect(parseCommand('/progress FL-0042 v2', BOT)).toMatchObject({ ok: false })
   })
 
   it('parses connect and login codes', () => {
-    expect(parsed('/floorline_connect@floorline_bot abcd-1234')).toEqual({ kind: 'connect', code: 'ABCD-1234' })
+    expect(parsed('/floorline_connect@floorline_bot abcd-1234')).toEqual({
+      kind: 'connect',
+      code: 'ABCD-1234',
+    })
     expect(parsed('/login K7Q2M9XD')).toEqual({ kind: 'login', code: 'K7Q2M9XD' })
   })
 
