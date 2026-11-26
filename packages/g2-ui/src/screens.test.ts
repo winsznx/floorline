@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { TaskView } from '../types'
 import { BODY_MAX_LINES, bodyLineCount, toLayout } from './layout'
 import { changeLines, confirmScreen, detailsScreen, taskScreen, type ViewContext } from './screens'
+import type { TaskView } from './types'
 
 const ctx: ViewContext = {
   userId: 'u-sam',

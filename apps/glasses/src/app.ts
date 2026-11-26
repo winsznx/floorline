@@ -1,9 +1,4 @@
-import { Api, ApiError, NetworkError, newMutationId, type Tokens } from './api'
-import type { DeviceInput, EvenDevice } from './device'
-import type { PhoneView } from './phone'
-import type { QueueResponse, TaskView, VoiceDraft, VoiceIntent } from './types'
-import { toLayout } from './view/layout'
-import type { MenuId, ScreenModel } from './view/model'
+import type { MenuId, QueueResponse, ScreenModel, TaskView, VoiceDraft, VoiceIntent } from '@floorline/g2-ui'
 import {
   bootScreen,
   confirmScreen,
@@ -20,11 +15,15 @@ import {
   recordingScreen,
   resultScreen,
   taskScreen,
+  toLayout,
   transcribingScreen,
   type ViewContext,
   voiceReadyScreen,
   voiceReviewScreen,
-} from './view/screens'
+} from '@floorline/g2-ui'
+import { Api, ApiError, NetworkError, newMutationId, type Tokens } from './api'
+import type { DeviceInput, EvenDevice } from './device'
+import type { PhoneView } from './phone'
 
 const TOKENS_KEY = 'floorline.tokens'
 const FRESH_RENDER_GUARD_MS = 350

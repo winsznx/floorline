@@ -1,4 +1,4 @@
-import type { ScreenModel } from './view/model'
+import type { ScreenModel } from '@floorline/g2-ui'
 
 export interface PhoneState {
   screen: ScreenModel

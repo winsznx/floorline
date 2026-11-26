@@ -6,7 +6,7 @@ import { PhoneView } from './phone'
 const apiUrl =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:4100'
 const webUrl =
-  (import.meta.env.VITE_WEB_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:3000'
+  (import.meta.env.VITE_WEB_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:3100'
 const pairUrlLabel = `${webUrl.replace(/^https?:\/\//, '')}/pair`
 
 const phone = new PhoneView(document.getElementById('phone')!)

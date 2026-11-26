@@ -11,7 +11,7 @@ import {
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk'
-import { type Layout, menuIdFromItem, sameStructure } from './view/layout'
+import { type Layout, menuIdFromItem, sameStructure } from '@floorline/g2-ui'
 
 /** Normalised input. Only events the SDK actually emits are mapped; nothing is synthesised. */
 export type DeviceInput =

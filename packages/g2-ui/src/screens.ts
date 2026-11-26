@@ -1,7 +1,7 @@
 import { formatDueLabel } from '@floorline/domain'
-import type { TaskView, VoiceDraft, VoiceIntent } from '../types'
 import { paginate } from './layout'
 import type { MenuItem, ScreenModel } from './model'
+import type { TaskView, VoiceDraft, VoiceIntent } from './types'
 
 export interface ViewContext {
   userId: string

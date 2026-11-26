@@ -1,4 +1,4 @@
-import type { QueueResponse, TaskView, VoiceDraft, VoiceIntent } from './types'
+import type { QueueResponse, TaskView, VoiceDraft, VoiceIntent } from '@floorline/g2-ui'
 
 export class ApiError extends Error {
   constructor(
