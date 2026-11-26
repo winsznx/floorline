@@ -33,3 +33,4 @@ tmp/
 
 # Voice capture scratch
 audio-tmp/
+build/

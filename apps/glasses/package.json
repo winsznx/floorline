@@ -6,10 +6,13 @@
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json",
-    "package": "vite build && evenhub pack app.json dist -o release/floorline.ehpk --sdk-ver 0.0.16"
+    "package": "vite build && node --env-file-if-exists=.env.production scripts/manifest.mjs && evenhub pack build/app.json dist -o release/floorline.ehpk --sdk-ver 0.0.16",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@evenrealities/even_hub_sdk": "0.0.16"
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "@evenrealities/pretext": "0.1.4",
+    "@floorline/domain": "workspace:*"
   },
   "devDependencies": {
     "@evenrealities/evenhub-cli": "0.2.0",

@@ -1,0 +1,153 @@
+/* Phone-side panel inside the Even Realities app WebView. Follows the host's neutral palette; the glasses green
+   stays on the lenses only. */
+:root {
+  --text: #232323;
+  --text-dim: #7b7b7b;
+  --bg: #ffffff;
+  --surface: #eeeeee;
+  --line: rgba(35, 35, 35, 0.08);
+  --ok: #2f6b45;
+  --warn: #8a5c15;
+  --lens: #0d110e;
+  --lens-text: #c8f2cf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #ffffff;
+    --text-dim: #8a8a8a;
+    --bg: #111111;
+    --surface: #1a1a1a;
+    --line: rgba(255, 255, 255, 0.08);
+    --ok: #8fd6a2;
+    --warn: #e0b064;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    400 16px / 1.45 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+
+#phone {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.ph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.ph-mark {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ph-status {
+  font-size: 13px;
+}
+
+.ph-status.is-online {
+  color: var(--ok);
+}
+
+.ph-status.is-offline {
+  color: var(--warn);
+}
+
+.ph-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.ph-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.ph-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ph-code {
+  font:
+    600 32px / 1.1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.08em;
+}
+
+.ph-copy {
+  font-size: 15px;
+}
+
+.ph-meta {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.ph-mirror {
+  display: grid;
+  gap: 8px;
+}
+
+.ph-lens {
+  background: var(--lens);
+  color: var(--lens-text);
+  border-radius: 12px;
+  padding: 14px 16px;
+  aspect-ratio: 2 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.ph-lens-head {
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.ph-lens-action {
+  margin-top: auto;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.ph-lens-action.is-disabled {
+  opacity: 0.5;
+}
+
+.ph-help {
+  display: grid;
+  gap: 6px;
+}
