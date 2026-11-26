@@ -167,11 +167,7 @@ export class Realtime {
     })
 
     app.get('/v1/realtime', { websocket: true }, (socket, request) => {
-      const origin = request.headers.origin
-      if (origin && !this.core.config.allowedOrigins.includes(origin.replace(/\/$/, ''))) {
-        socket.close(4403, 'origin not allowed')
-        return
-      }
+      // No cookies are read here: the single-use, signed ticket is the only credential, so any origin may connect.
       const ticket = (request.query as { ticket?: string }).ticket ?? ''
       const claims = this.redeemTicket(ticket)
       if (!claims) {

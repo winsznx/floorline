@@ -62,7 +62,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const telegramEnabled =
     Boolean(c.TELEGRAM_BOT_TOKEN && c.TELEGRAM_BOT_USERNAME) && c.TELEGRAM_TRANSPORT !== 'disabled'
   if (c.APP_ENV === 'production') {
-    if (!telegramEnabled)
+    if (!telegramEnabled && c.TELEGRAM_TRANSPORT !== 'disabled')
       throw new Error(
         'Invalid configuration: TELEGRAM_BOT_TOKEN and TELEGRAM_BOT_USERNAME are required in production',
       )

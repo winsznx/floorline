@@ -8,7 +8,12 @@
       "!**/.next",
       "!**/drizzle",
       "!internal",
-      "!**/next-env.d.ts"
+      "!**/next-env.d.ts",
+      "!**/test-results",
+      "!**/playwright-report",
+      "!pnpm-workspace.yaml",
+      "!**/.next-build",
+      "!**/.vercel"
     ]
   },
   "formatter": {
@@ -18,16 +23,30 @@
     "lineWidth": 110
   },
   "javascript": {
-    "formatter": { "quoteStyle": "single", "semicolons": "asNeeded", "trailingCommas": "all" }
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded",
+      "trailingCommas": "all"
+    }
   },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "style": { "noNonNullAssertion": "off" },
-      "suspicious": { "noExplicitAny": "error" },
-      "a11y": { "preset": "recommended" }
+      "style": {
+        "noNonNullAssertion": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "a11y": {
+        "preset": "recommended"
+      }
     }
   },
-  "css": { "parser": { "tailwindDirectives": true } }
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
 }

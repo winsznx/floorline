@@ -13,18 +13,3 @@ export async function runMigrations(url: string): Promise<void> {
     await handle.close()
   }
 }
-
-const isEntry = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-if (isEntry) {
-  const url = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL
-  if (!url) {
-    console.error('DATABASE_URL is required')
-    process.exit(1)
-  }
-  runMigrations(url)
-    .then(() => console.log('migrations applied'))
-    .catch((error: unknown) => {
-      console.error(error)
-      process.exit(1)
-    })
-}

@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/dist
+**/build
+internal
+evidence
+tests
+.git
+.env
+.env.*
+!.env.example
+**/*.log
+apps/web
+apps/glasses

@@ -41,15 +41,20 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
 
   app.decorateRequest('principal', null)
   await app.register(cookie)
+  // Browser sessions (cookies) are only honoured from our own origins. Glasses and the Mini App use bearer tokens,
+  // which carry no ambient authority, so any origin may call with them but never with credentials.
   await app.register(cors, {
-    origin: (origin, cb) => {
-      if (!origin) return cb(null, true)
-      cb(null, core.config.allowedOrigins.includes(origin.replace(/\/$/, '')))
+    delegator: (request, cb) => {
+      const origin = request.headers.origin?.replace(/\/$/, '')
+      const trusted = origin ? core.config.allowedOrigins.includes(origin) : false
+      cb(null, {
+        origin: origin ? true : false,
+        credentials: trusted,
+        methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['content-type', 'authorization', CSRF_HEADER],
+        maxAge: 600,
+      })
     },
-    credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['content-type', 'authorization', CSRF_HEADER],
-    maxAge: 600,
   })
   await app.register(websocket, { options: { maxPayload: 16 * 1024 } })
 

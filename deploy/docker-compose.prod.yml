@@ -1,0 +1,78 @@
+# Floorline backend on a shared Docker host. The API joins the host's existing Caddy network (compose_default)
+# so the shared reverse proxy can reach it by name; Postgres stays on a private network.
+name: floorline
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  floorline-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: floorline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: floorline
+    volumes:
+      - floorline-pg:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U floorline -d floorline"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *logging
+
+  floorline-migrate:
+    image: floorline-server:${FLOORLINE_TAG:?set FLOORLINE_TAG}
+    command: ["node", "apps/api/dist/scripts/migrate.js"]
+    env_file: .env.production
+    depends_on:
+      floorline-db:
+        condition: service_healthy
+    networks: [internal]
+    restart: "no"
+    logging: *logging
+
+  floorline-api:
+    image: floorline-server:${FLOORLINE_TAG}
+    command: ["node", "apps/api/dist/main.js"]
+    env_file: .env.production
+    depends_on:
+      floorline-migrate:
+        condition: service_completed_successfully
+    networks: [internal, edge]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4100/health/live >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 4
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *logging
+
+  floorline-worker:
+    image: floorline-server:${FLOORLINE_TAG}
+    command: ["node", "apps/worker/dist/main.js"]
+    env_file: .env.production
+    depends_on:
+      floorline-migrate:
+        condition: service_completed_successfully
+    networks: [internal]
+    stop_grace_period: 20s
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  floorline-pg:
+
+networks:
+  internal: {}
+  edge:
+    external: true
+    name: compose_default

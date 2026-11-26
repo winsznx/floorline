@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: floorline
+          POSTGRES_PASSWORD: floorline
+          POSTGRES_DB: floorline_test
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U floorline -d floorline_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://floorline:floorline@localhost:5434/floorline_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm --filter @floorline/api build && pnpm --filter @floorline/worker build && pnpm --filter @floorline/glasses build
+      - run: pnpm --filter @floorline/web build
+        env:
+          API_URL: http://localhost:4100
+          NEXT_PUBLIC_API_URL: http://localhost:4100
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
