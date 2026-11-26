@@ -38,7 +38,7 @@ let running = true
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Runs a loop body forever, logging failures and backing off instead of dying. */
-async function loop(name: string, intervalMs: number, body: () => Promise<boolean | undefined>) {
+async function loop(name: string, intervalMs: number, body: () => Promise<unknown>) {
   while (running) {
     let busy = false
     try {
