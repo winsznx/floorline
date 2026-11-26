@@ -39,7 +39,15 @@ const STEPS = [
   {
     title: 'Accept',
     body: 'The instruction appears on the wearer’s G2. One tap accepts version 1, and the group sees who accepted which version.',
-    art: <ChatMessage author="Floorline" bot text={acceptText} />,
+    art: (
+      <div className="space-y-2">
+        <LensFrame
+          src="/frames/00-new-v1.png"
+          alt="G2 display: NEW FL-0001 v1, Escort next speaker, Room A, Accept"
+        />
+        <ChatMessage author="Floorline" bot text={acceptText} />
+      </div>
+    ),
   },
   {
     title: 'Change',
