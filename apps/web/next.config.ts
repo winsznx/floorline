@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 
-const api = (process.env.API_URL ?? 'http://localhost:4100').replace(/\/$/, '')
+const api = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4100').replace(/\/$/, '')
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },

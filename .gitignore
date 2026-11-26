@@ -34,3 +34,5 @@ tmp/
 # Voice capture scratch
 audio-tmp/
 build/
+.vercel
+.env*
