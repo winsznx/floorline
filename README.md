@@ -10,6 +10,8 @@ When a room or time changes mid-event, the old "ok" stops counting. The wearer s
 
 Captured live on 29 November 2026: a real Telegram group and bot, the production server, and the deployed glasses app in the official Even Hub simulator 0.9.5. The matching Telegram thread is in [`evidence/live/08-fl3-telegram-thread.png`](evidence/live/08-fl3-telegram-thread.png). Physical G2 and R1 hardware have not been tested.
 
+**Film (2 min):** [youtu.be/dt0ZOyL0Zdk](https://youtu.be/dt0ZOyL0Zdk)
+
 **Live:** [floorline-web.vercel.app](https://floorline-web.vercel.app) · [try the demo, no sign-in](https://floorline-web.vercel.app/demo) · [docs](https://floorline-web.vercel.app/docs) · [glasses package (.ehpk)](https://github.com/winsznx/floorline/releases/tag/v1.0.0) · Telegram bot: [@floorline_bot](https://t.me/floorline_bot)
 
 ## The problem
