@@ -102,7 +102,7 @@ export function resolveExtraction(
   const ambiguities = [...extraction.ambiguities]
   let dueAt: string | null = null
   if (extraction.fields.dueText) {
-    const due = resolveDue(extraction.fields.dueText, timeZone, nowMs)
+    const due = resolveDue(clockTime(extraction.fields.dueText), timeZone, nowMs)
     if (due.ok) dueAt = due.dueAt
     else ambiguities.push(`When exactly? "${extraction.fields.dueText}" could not be read as a time today.`)
   }
@@ -119,6 +119,13 @@ export function resolveExtraction(
     },
     ambiguities,
   }
+}
+
+/** Pulls a 24-hour clock time out of phrases like "by 14:20" or "at 9.05"; anything else is passed through unchanged. */
+export function clockTime(text: string): string {
+  if (/\d{4}-\d{2}-\d{2}T/.test(text)) return text.trim()
+  const match = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/.exec(text)
+  return match ? `${match[1]!.padStart(2, '0')}:${match[2]}` : text.trim()
 }
 
 export function draftPreview(fields: DraftFields, timeZone: string, nowMs: number): string {
