@@ -12,7 +12,12 @@ const externalizeThirdParty = {
 }
 
 await build({
-  entryPoints: ['src/main.ts', 'src/scripts/set-webhook.ts', 'src/scripts/migrate.ts'],
+  entryPoints: [
+    'src/main.ts',
+    'src/scripts/set-webhook.ts',
+    'src/scripts/migrate.ts',
+    'src/scripts/configure-bot.ts',
+  ],
   outdir: 'dist',
   outbase: 'src',
   bundle: true,
