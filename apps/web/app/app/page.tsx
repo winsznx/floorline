@@ -138,7 +138,9 @@ export default function EventsHome() {
                       }
                       className="flex flex-wrap items-baseline justify-between gap-2 py-4 hover:bg-sheet sm:px-2"
                     >
-                      <span className="font-medium">{event.name}</span>
+                      <span className="font-medium text-forest underline decoration-rule-strong underline-offset-4">
+                        {event.name}
+                      </span>
                       <span className="text-sm text-muted">
                         {STATUS_WORD[event.status] ?? event.status} |{' '}
                         {event.role === 'staff'
@@ -146,7 +148,7 @@ export default function EventsHome() {
                           : event.role === 'owner'
                             ? 'Owner'
                             : 'Coordinator'}{' '}
-                        | {event.timezone}
+                        | {event.timezone} | <span className="font-medium text-forest">Open</span>
                       </span>
                     </Link>
                   </li>

@@ -9,7 +9,7 @@ import { describeActivity } from '@/lib/activity'
 import type { ActivityItem, Overview, TaskView } from '@/lib/types'
 
 export default function OverviewPage() {
-  const { event, live } = useEvent()
+  const { event, live, members } = useEvent()
   const base = `/app/events/${event.id}`
   const interval = live ? 0 : 5000
   const {
@@ -65,6 +65,13 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-10">
+      <SetupSteps
+        base={base}
+        linked={event.telegram.linked || event.isDemo}
+        staff={members.filter((m) => m.role === 'staff' && m.status !== 'removed').length}
+        paired={members.some((m) => (m.pairedDevices ?? 0) > 0)}
+        started={event.status !== 'draft'}
+      />
       {event.status === 'draft' ? (
         <Notice tone="warning">
           This event has not started, so assignments are paused.{' '}
@@ -134,5 +141,51 @@ export default function OverviewPage() {
         )}
       </section>
     </div>
+  )
+}
+
+/** Setup progress derived from real state, shown until every step is done. */
+function SetupSteps({
+  base,
+  linked,
+  staff,
+  paired,
+  started,
+}: {
+  base: string
+  linked: boolean
+  staff: number
+  paired: boolean
+  started: boolean
+}) {
+  const steps = [
+    { done: linked, label: 'Link your Telegram group', href: `${base}/telegram` },
+    { done: staff > 0, label: 'Invite the people who will receive instructions', href: `${base}/members` },
+    { done: started, label: 'Start the event', href: `${base}/settings` },
+    { done: paired, label: 'Pair a pair of glasses (or the simulator)', href: '/pair' },
+  ]
+  if (steps.every((s) => s.done)) return null
+  return (
+    <section aria-labelledby="setup-h" className="rounded-lg border border-rule bg-sheet p-5">
+      <h2 id="setup-h" className="font-semibold">
+        Set up this event
+      </h2>
+      <ol className="mt-3 space-y-2">
+        {steps.map((step, i) => (
+          <li key={step.label} className="flex items-baseline gap-3 text-sm">
+            <span className={`w-10 shrink-0 tabular-nums ${step.done ? 'text-forest' : 'text-muted'}`}>
+              {step.done ? 'Done' : `${i + 1}.`}
+            </span>
+            {step.done ? (
+              <span className="text-muted line-through decoration-rule-strong">{step.label}</span>
+            ) : (
+              <Link href={step.href} className="font-medium text-forest underline underline-offset-4">
+                {step.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

@@ -28,7 +28,26 @@ const HEALTH_COPY = {
 
 export default function TelegramPage() {
   const { event, refreshEvent } = useEvent()
-  const [challenge, setChallenge] = useState<LinkChallenge | null>(null)
+  const storageKey = `floorline.link.${event.id}`
+  const [challenge, setChallengeState] = useState<LinkChallenge | null>(() => {
+    // A pending code survives leaving the tab; it only lives in this browser and expires in 10 minutes.
+    try {
+      const raw = typeof window === 'undefined' ? null : window.sessionStorage.getItem(storageKey)
+      const saved = raw ? (JSON.parse(raw) as LinkChallenge) : null
+      return saved && Date.parse(saved.expiresAt) > Date.now() ? saved : null
+    } catch {
+      return null
+    }
+  })
+  const setChallenge = (next: LinkChallenge | null) => {
+    setChallengeState(next)
+    try {
+      if (next) window.sessionStorage.setItem(storageKey, JSON.stringify(next))
+      else window.sessionStorage.removeItem(storageKey)
+    } catch {
+      // Storage may be blocked; the code still works for this page view.
+    }
+  }
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -189,6 +208,7 @@ export default function TelegramPage() {
                           body: { challengeId: challenge!.challengeId },
                         })
                         await refreshLink()
+                        setChallenge(null)
                       }, 'Group linked. A notice was posted there.')
                     }
                   >
