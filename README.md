@@ -6,7 +6,7 @@ Confirm changing event instructions without taking out your phone.
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | ![G2 display: NEW FL-0001 v1, Escort next speaker, Room A, ACCEPT](evidence/production/02-new-v1.png) | ![G2 display: CHANGED FL-0001 v2, Was Room A, Now Room B, You accepted v1, CONFIRM VERSION 2](evidence/production/03-changed-v2.png) | ![G2 display: ACCEPTED v2, Telegram: sent](evidence/production/04-accepted-v2.png) |
 
-Frames from the official Even Hub simulator 0.9.5 running the deployed glasses bundle against the production API, in a staged demo event. Physical G2 and R1 hardware have not been tested.
+Frames from the official Even Hub simulator 0.9.5 running the deployed glasses bundle against the production API. Physical G2 and R1 hardware have not been tested.
 
 **Live:** [floorline-web.vercel.app](https://floorline-web.vercel.app) · [try the staged demo](https://floorline-web.vercel.app/demo) · [docs](https://floorline-web.vercel.app/docs)
 
@@ -99,12 +99,27 @@ pnpm exec playwright test # browser: demo loop and phone layouts (WEB_URL=... to
 
 What has actually been run:
 
-- 74 unit and integration tests pass. The integration suite uses a real Postgres and covers a stale v1 tap after v2 (409, no acceptance, no reply), two concurrent revisions against v1 (exactly one wins), a completion racing a revision across 6 interleavings (never completes an obsolete version), idempotent replay, handoff invalidation, tenant isolation and filtered sync.
-- In the simulator against a local API, a tap aimed at v3 reached the server after v4 committed. The server refused it and the glasses showed "Your tap was not recorded". Acknowledgements stayed at v1 and v2 (`evidence/simulator/04-stale-tap-rejected.png`).
-- The Playwright demo loop passes against the production deployment: assign, accept v1, revise, replayed v1 tap returns `409 STALE_REVISION`, confirm v2, complete.
-- In the simulator against production, the deployed glasses bundle paired, showed v1, accepted, showed the v2 change card and accepted v2. The worker delivered all four messages (`evidence/production`).
+**Live, with the real bot in a real Telegram group, against production (29 November 2026).** Coordinator and wearer are two Telegram accounts on the build team; the wearer's glasses are the official simulator running the deployed bundle.
 
-Not measured yet: latency through the real Telegram Bot API, voice transcription accuracy, and anything on physical hardware.
+| Step | Path | Telegram reply after commit |
+|---|---|---|
+| `/assign` creates FL-0001 v1, shown on the glasses | group command | 0.29 s |
+| Accept v1 | tap on G2 (simulator) | 0.26 s |
+| Accept v1 on FL-0002 | Telegram inline button | 0.17 s |
+| `/revise FL-0001 v1; location=Room B` creates v2; the glasses show Was Room A / Now Room B | group command | posted |
+| Accept for v1 replayed by the wearer after v2 | REST, wearer's session | refused, `409 STALE_REVISION`, nothing recorded |
+| Confirm v2 | Telegram inline button | recorded against v2 |
+| Spoken "Speaker is seated in room B, all done here" | G2 mic, Groq Whisper, review screen, confirm | completed v2, 0.48 s |
+
+The 2-minute reminder fired on its own. After the voice update was confirmed, the stored audio was gone and the draft transcript cleared. Sample size is one run per step: these show the loop works end to end, not latency percentiles. Frames: `evidence/live`.
+
+Also:
+
+- 77 unit and integration tests. The integration suite runs on real Postgres and covers a stale v1 tap after v2 (409, no acceptance, no reply), two concurrent revisions against v1 (exactly one wins), a completion racing a revision across 6 interleavings (never completes an obsolete version), idempotent replay, handoff invalidation, tenant isolation and filtered sync.
+- In the simulator, a tap aimed at v3 reached the server after v4 committed. It was refused and the glasses showed "Your tap was not recorded" (`evidence/simulator/04-stale-tap-rejected.png`).
+- Playwright runs the public demo loop against production, including the stale-tap refusal.
+
+Not measured: latency percentiles over many runs, transcription accuracy across speakers and noise, and anything on physical G2 or R1 hardware.
 
 ## Security, privacy and limits
 
