@@ -86,7 +86,8 @@ export class FloorlineApp {
   private model: ScreenModel = bootScreen()
   private socket: WebSocket | null = null
   private socketRetry = 0
-  private syncTimer: ReturnType<typeof setTimeout> | null = null
+  private syncInFlight = false
+  private syncQueued = false
   private timers: ReturnType<typeof setInterval>[] = []
   private audioChunks: Uint8Array[] = []
   private pendingMutation: { key: string; id: string } | null = null
@@ -393,13 +394,37 @@ export class FloorlineApp {
 
   // ------------------------------------------------------------------------------------------ sync
 
-  private scheduleSync(delay = 150): void {
-    if (this.syncTimer) clearTimeout(this.syncTimer)
-    this.syncTimer = setTimeout(() => void this.sync(), delay)
+  /**
+   * Syncs right away and coalesces bursts: one request in flight, at most one queued behind it. No timer is used,
+   * because WebViews pause timers when idle, which delayed pushed changes until the next tap.
+   */
+  private scheduleSync(): void {
+    if (this.syncInFlight) {
+      this.syncQueued = true
+      return
+    }
+    void this.sync()
   }
 
   private async sync(): Promise<void> {
     if (!this.api.paired) return
+    if (this.syncInFlight) {
+      this.syncQueued = true
+      return
+    }
+    this.syncInFlight = true
+    try {
+      await this.syncOnce()
+    } finally {
+      this.syncInFlight = false
+      if (this.syncQueued) {
+        this.syncQueued = false
+        void this.sync()
+      }
+    }
+  }
+
+  private async syncOnce(): Promise<void> {
     try {
       const queue = await this.api.queue()
       const previous = new Map(this.items.map((t) => [t.id, t]))
@@ -483,7 +508,7 @@ export class FloorlineApp {
         this.socket = socket
         socket.onopen = () => {
           this.socketRetry = 0
-          this.scheduleSync(0)
+          this.scheduleSync()
         }
         socket.onmessage = (msg) => {
           try {
@@ -555,7 +580,7 @@ export class FloorlineApp {
         void this.onMenu(input.item as MenuId)
         return
       case 'overlay_closed':
-        this.scheduleSync(0)
+        this.scheduleSync()
         return
       case 'exit':
         void this.device.stopMicrophone()
@@ -842,7 +867,7 @@ export class FloorlineApp {
           note: null,
           shownAt: Date.now(),
         })
-        this.scheduleSync(300)
+        this.scheduleSync()
       } catch (error) {
         await this.handleMutationError(error, task)
       }
@@ -1029,7 +1054,7 @@ export class FloorlineApp {
           note: m.draft.transcript,
           shownAt: Date.now(),
         })
-        this.scheduleSync(300)
+        this.scheduleSync()
       } catch (error) {
         await this.handleMutationError(error, task)
       }
