@@ -2,13 +2,15 @@
 
 Confirm changing event instructions without taking out your phone.
 
-| New assignment (v1)                                                                                   | Room changed: confirm v2                                                                                                             | Accepted v2                                                                        |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| ![G2 display: NEW FL-0001 v1, Escort next speaker, Room A, ACCEPT](evidence/production/02-new-v1.png) | ![G2 display: CHANGED FL-0001 v2, Was Room A, Now Room B, You accepted v1, CONFIRM VERSION 2](evidence/production/03-changed-v2.png) | ![G2 display: ACCEPTED v2, Telegram: sent](evidence/production/04-accepted-v2.png) |
+When a room or time changes mid-event, the old "ok" stops counting. The wearer sees only what changed on Even G2 and confirms the new version with one tap, while the coordinator never leaves Telegram.
 
-Frames from the official Even Hub simulator 0.9.5 running the deployed glasses bundle against the production API. Physical G2 and R1 hardware have not been tested.
+| Assigned from Telegram: v1                                                                                | Room changed: confirm v2                                                                                                                            | Spoken update, reviewed before sending                                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![G2 display: NEW FL-0003 v1, Escort next speaker, Room A 17:30, ACCEPT](evidence/live/05-fl3-new-v1.png) | ![G2 display: CHANGED FL-0003 v2, Was Room A, Now Room B, 17:30 unchanged, You accepted v1, CONFIRM VERSION 2](evidence/live/06-fl3-changed-v2.png) | ![G2 display: SEND THIS? Speaker is seated in room B. All done. Send as Completion. MARK COMPLETE v2](evidence/live/07-fl3-voice-review.png) |
 
-**Live:** [floorline-web.vercel.app](https://floorline-web.vercel.app) · [try the staged demo](https://floorline-web.vercel.app/demo) · [docs](https://floorline-web.vercel.app/docs)
+Captured live on 29 November 2026: a real Telegram group and bot, the production server, and the deployed glasses app in the official Even Hub simulator 0.9.5. The matching Telegram thread is in [`evidence/live/08-fl3-telegram-thread.png`](evidence/live/08-fl3-telegram-thread.png). Physical G2 and R1 hardware have not been tested.
+
+**Live:** [floorline-web.vercel.app](https://floorline-web.vercel.app) · [try the demo, no sign-in](https://floorline-web.vercel.app/demo) · [docs](https://floorline-web.vercel.app/docs) · [glasses package (.ehpk)](https://github.com/winsznx/floorline/releases/tag/v1.0.0) · Telegram bot: [@floorline_bot](https://t.me/floorline_bot)
 
 ## The problem
 
@@ -101,15 +103,15 @@ What has actually been run:
 
 **Live, with the real bot in a real Telegram group, against production (29 November 2026).** Coordinator and wearer are two Telegram accounts on the build team; the wearer's glasses are the official simulator running the deployed bundle.
 
-| Step | Path | Telegram reply after commit |
-|---|---|---|
-| `/assign` creates FL-0001 v1, shown on the glasses | group command | 0.29 s |
-| Accept v1 | tap on G2 (simulator) | 0.26 s |
-| Accept v1 on FL-0002 | Telegram inline button | 0.17 s |
-| `/revise FL-0001 v1; location=Room B` creates v2; the glasses show Was Room A / Now Room B | group command | posted |
-| Accept for v1 replayed by the wearer after v2 | REST, wearer's session | refused, `409 STALE_REVISION`, nothing recorded |
-| Confirm v2 | Telegram inline button | recorded against v2 |
-| Spoken "Speaker is seated in room B, all done here" | G2 mic, Groq Whisper, review screen, confirm | completed v2, 0.48 s |
+| Step                                                                                       | Path                                         | Telegram reply after commit                     |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------------- |
+| `/assign` creates FL-0001 v1, shown on the glasses                                         | group command                                | 0.29 s                                          |
+| Accept v1                                                                                  | tap on G2 (simulator)                        | 0.26 s                                          |
+| Accept v1 on FL-0002                                                                       | Telegram inline button                       | 0.17 s                                          |
+| `/revise FL-0001 v1; location=Room B` creates v2; the glasses show Was Room A / Now Room B | group command                                | posted                                          |
+| Accept for v1 replayed by the wearer after v2                                              | REST, wearer's session                       | refused, `409 STALE_REVISION`, nothing recorded |
+| Confirm v2                                                                                 | Telegram inline button                       | recorded against v2                             |
+| Spoken "Speaker is seated in room B, all done here"                                        | G2 mic, Groq Whisper, review screen, confirm | completed v2, 0.48 s                            |
 
 The 2-minute reminder fired on its own. After the voice update was confirmed, the stored audio was gone and the draft transcript cleared. Sample size is one run per step: these show the loop works end to end, not latency percentiles. Frames: `evidence/live`.
 
